@@ -3,11 +3,32 @@
 @section('title', 'My Requests')
 
 @section('content')
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-    <h1>My Requests</h1>
+<div class="page-head">
+    <div>
+        <h1>My Requests</h1>
+        <p class="muted page-sub">All aid requests posted by your organisation.</p>
+    </div>
     <a href="{{ route('requests.create') }}" class="btn btn-primary" style="margin-top:0;">+ New Request</a>
 </div>
-<p class="muted">All aid requests posted by your organisation.</p>
+
+<div class="stat-grid">
+    <div class="stat-card tone-amber">
+        <div class="stat-value">{{ $stats['open'] }}</div>
+        <div class="stat-label">Open</div>
+    </div>
+    <div class="stat-card tone-blue">
+        <div class="stat-value">{{ $stats['committed'] }}</div>
+        <div class="stat-label">Committed</div>
+    </div>
+    <div class="stat-card tone-green">
+        <div class="stat-value">{{ $stats['fulfilled'] }}</div>
+        <div class="stat-label">Fulfilled</div>
+    </div>
+    <div class="stat-card tone-slate">
+        <div class="stat-value">{{ $stats['total'] }}</div>
+        <div class="stat-label">Total</div>
+    </div>
+</div>
 
 @if($requests->isEmpty())
     <div class="card">
@@ -32,7 +53,7 @@
             @foreach($requests as $request)
             <tr>
                 <td><a href="{{ route('requests.show', $request) }}">{{ $request->title }}</a></td>
-                <td>{{ $request->category->name }}</td>
+                <td>{{ ucfirst($request->category->name) }}</td>
                 <td>{{ $request->quantity }}</td>
                 <td class="urgency-{{ $request->urgency_level }}">{{ ucfirst($request->urgency_level) }}</td>
                 <td><span class="badge badge-{{ strtolower($request->request_status) }}">{{ $request->request_status }}</span></td>

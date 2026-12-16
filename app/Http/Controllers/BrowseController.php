@@ -30,10 +30,19 @@ class BrowseController extends Controller
             $query->where('location', 'ilike', '%' . $location . '%');
         }
 
+        $requests = $query->get();
+
+        $stats = [
+            'open' => $requests->count(),
+            'critical' => $requests->where('urgency_level', 'critical')->count(),
+            'my_active' => $request->user()->commitments()->whereIn('commitment_status', ['PENDING', 'IN_TRANSIT'])->count(),
+        ];
+
         return view('browse.index', [
-            'requests' => $query->get(),
+            'requests' => $requests,
             'categories' => Category::active()->orderBy('name')->get(),
             'filters' => $request->only('category_id', 'urgency_level', 'location'),
+            'stats' => $stats,
         ]);
     }
 }

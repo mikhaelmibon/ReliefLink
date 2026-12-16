@@ -3,8 +3,27 @@
 @section('title', 'Browse Requests')
 
 @section('content')
-<h1>Open Aid Requests</h1>
-<p class="muted">Requests posted by affected communities, newest first. Use the filters to find what you can supply.</p>
+<div class="page-head">
+    <div>
+        <h1>Open Aid Requests</h1>
+        <p class="muted page-sub">Requests posted by affected communities, newest first.</p>
+    </div>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card tone-amber">
+        <div class="stat-value">{{ $stats['open'] }}</div>
+        <div class="stat-label">Open requests</div>
+    </div>
+    <div class="stat-card tone-red">
+        <div class="stat-value">{{ $stats['critical'] }}</div>
+        <div class="stat-label">Critical urgency</div>
+    </div>
+    <div class="stat-card tone-blue">
+        <div class="stat-value">{{ $stats['my_active'] }}</div>
+        <div class="stat-label">My active commitments</div>
+    </div>
+</div>
 
 <form method="GET" action="{{ route('browse.index') }}" class="filter-bar">
     <div class="filter-field">

@@ -23,7 +23,14 @@ class AidRequestController extends Controller
             ->latest()
             ->get();
 
-        return view('requests.index', ['requests' => $requests]);
+        $stats = [
+            'open' => $requests->where('request_status', 'OPEN')->count(),
+            'committed' => $requests->where('request_status', 'COMMITTED')->count(),
+            'fulfilled' => $requests->where('request_status', 'FULFILLED')->count(),
+            'total' => $requests->count(),
+        ];
+
+        return view('requests.index', ['requests' => $requests, 'stats' => $stats]);
     }
 
     public function create()

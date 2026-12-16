@@ -4,12 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'ReliefLink') — ReliefLink</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
     @auth
     <nav class="navbar">
-        <a class="brand" href="{{ route('dashboard') }}">ReliefLink</a>
+        <a class="brand" href="{{ route('dashboard') }}">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="rgba(255,255,255,0.18)"/>
+                <path d="M12 5.5c1.8 1.9 4.5 4.6 4.5 7.3a4.5 4.5 0 1 1-9 0c0-2.7 2.7-5.4 4.5-7.3z" fill="#7dd3fc"/>
+                <path d="M12 15.6a2.6 2.6 0 0 0 2.6-2.6c0-1-.8-2.2-2.6-4-1.8 1.8-2.6 3-2.6 4A2.6 2.6 0 0 0 12 15.6z" fill="#fff"/>
+            </svg>
+            ReliefLink
+        </a>
         <div class="nav-links">
             @if(auth()->user()->isRequester())
                 <a href="{{ route('requests.index') }}">My Requests</a>
@@ -30,7 +40,11 @@
     </nav>
     @endauth
 
-    <main class="container">
+    @guest
+    <div class="auth-page">
+    @endguest
+
+    <main class="{{ auth()->check() ? 'container' : '' }}">
         @if(session('status'))
             <div class="alert alert-success">{{ session('status') }}</div>
         @endif
@@ -40,5 +54,9 @@
 
         @yield('content')
     </main>
+
+    @guest
+    </div>
+    @endguest
 </body>
 </html>

@@ -3,7 +3,32 @@
 @section('title', 'Admin Dashboard')
 
 @section('content')
-<h1>Administrator Dashboard</h1>
+<div class="page-head">
+    <div>
+        <h1>Administrator Dashboard</h1>
+        <p class="muted page-sub">Verification, moderation and oversight of the platform.</p>
+    </div>
+    <a href="{{ route('reports.index') }}" class="btn btn-secondary" style="margin-top:0;">Impact reports</a>
+</div>
+
+<div class="stat-grid">
+    <div class="stat-card tone-red">
+        <div class="stat-value">{{ $stats['pending_providers'] }}</div>
+        <div class="stat-label">Pending verification</div>
+    </div>
+    <div class="stat-card tone-amber">
+        <div class="stat-value">{{ $stats['open'] }}</div>
+        <div class="stat-label">Open requests</div>
+    </div>
+    <div class="stat-card tone-blue">
+        <div class="stat-value">{{ $stats['committed'] }}</div>
+        <div class="stat-label">Committed</div>
+    </div>
+    <div class="stat-card tone-green">
+        <div class="stat-value">{{ $stats['fulfilled'] }}</div>
+        <div class="stat-label">Fulfilled</div>
+    </div>
+</div>
 
 <div class="card table-wrap">
     <h2>Provider verification queue</h2>
