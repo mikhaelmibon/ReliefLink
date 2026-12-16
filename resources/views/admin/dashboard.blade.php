@@ -1,0 +1,116 @@
+@extends('layouts.app')
+
+@section('title', 'Admin Dashboard')
+
+@section('content')
+<h1>Administrator Dashboard</h1>
+
+<div class="card table-wrap">
+    <h2>Provider verification queue</h2>
+    @if($pendingProviders->isEmpty())
+        <p class="muted">No provider accounts waiting for verification.</p>
+    @else
+    <table>
+        <thead>
+            <tr><th>Organisation</th><th>Email</th><th>Phone</th><th>Registered</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            @foreach($pendingProviders as $provider)
+            <tr>
+                <td>{{ $provider->organization_name }}</td>
+                <td>{{ $provider->email }}</td>
+                <td>{{ $provider->phone_number }}</td>
+                <td>{{ $provider->created_at->format('d M Y') }}</td>
+                <td>
+                    <div class="actions">
+                        <form method="POST" action="{{ route('admin.providers.update', $provider) }}" class="inline-form">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="account_status" value="VERIFIED">
+                            <button type="submit" class="btn btn-success btn-sm">Approve</button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.providers.update', $provider) }}" class="inline-form"
+                              onsubmit="return confirm('Reject (suspend) this provider account?')">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="account_status" value="SUSPENDED">
+                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+    @endif
+</div>
+
+<div class="card table-wrap">
+    <h2>All provider accounts</h2>
+    <table>
+        <thead>
+            <tr><th>Organisation</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            @foreach($allProviders as $provider)
+            <tr>
+                <td>{{ $provider->organization_name }}</td>
+                <td><span class="badge badge-{{ strtolower($provider->account_status) }}">{{ $provider->account_status }}</span></td>
+                <td>
+                    <div class="actions">
+                        @if($provider->account_status !== 'VERIFIED')
+                        <form method="POST" action="{{ route('admin.providers.update', $provider) }}" class="inline-form">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="account_status" value="VERIFIED">
+                            <button type="submit" class="btn btn-success btn-sm">Verify</button>
+                        </form>
+                        @endif
+                        @if($provider->account_status !== 'SUSPENDED')
+                        <form method="POST" action="{{ route('admin.providers.update', $provider) }}" class="inline-form"
+                              onsubmit="return confirm('Suspend this provider? They will no longer be able to commit.')">
+                            @csrf
+                            @method('PATCH')
+                            <input type="hidden" name="account_status" value="SUSPENDED">
+                            <button type="submit" class="btn btn-danger btn-sm">Suspend</button>
+                        </form>
+                        @endif
+                    </div>
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+
+<div class="card table-wrap">
+    <h2>Request moderation</h2>
+    <p class="muted">Removed requests disappear from browsing and open-needs reports.</p>
+    <table>
+        <thead>
+            <tr><th>Title</th><th>Requester</th><th>Category</th><th>Status</th><th>Posted</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+            @foreach($requests as $request)
+            <tr>
+                <td><a href="{{ route('requests.show', $request) }}">{{ $request->title }}</a></td>
+                <td>{{ $request->requester->organization_name }}</td>
+                <td>{{ ucfirst($request->category->name) }}</td>
+                <td><span class="badge badge-{{ strtolower($request->request_status) }}">{{ $request->request_status }}</span></td>
+                <td>{{ $request->created_at->format('d M Y') }}</td>
+                <td>
+                    <form method="POST" action="{{ route('admin.requests.remove', $request) }}" class="inline-form"
+                          onsubmit="return confirm('Remove this request as fraudulent or duplicate?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            @endforeach
+        </tbody>
+    </table>
+</div>
+
+<p><a href="{{ route('reports.index') }}" class="btn btn-secondary">View impact reports</a></p>
+@endsection
