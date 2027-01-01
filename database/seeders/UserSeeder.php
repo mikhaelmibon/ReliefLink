@@ -59,5 +59,24 @@ class UserSeeder extends Seeder
                 'account_status' => 'PENDING',
             ]
         );
+
+        // Personal demo accounts for the project owner (one per role,
+        // all VERIFIED so the provider can commit immediately).
+        foreach ([
+            ['mikhaelmibon.admin@gmail.com', 'admin', 'Mikhael Mibon (Admin)'],
+            ['mikhaelmibon.requester@gmail.com', 'requester', 'Mikhael Mibon (Requester)'],
+            ['mikhaelmibon.provider@gmail.com', 'provider', 'Mikhael Mibon (Provider)'],
+        ] as [$email, $role, $name]) {
+            User::firstOrCreate(
+                ['email' => $email],
+                [
+                    'organization_name' => $name,
+                    'password' => Hash::make('12121212'),
+                    'role' => $role,
+                    'phone_number' => '012-000-0000',
+                    'account_status' => 'VERIFIED',
+                ]
+            );
+        }
     }
 }
