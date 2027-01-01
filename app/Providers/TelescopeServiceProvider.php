@@ -51,6 +51,19 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     }
 
     /**
+     * Telescope exposes every query, request body and token in the system,
+     * so access is restricted to authenticated administrators even in local.
+     * The framework default (wide open in local) would leak user data —
+     * including password reset tokens — to anyone on the network during demos.
+     */
+    protected function authorization(): void
+    {
+        Telescope::auth(function ($request) {
+            return $request->user()?->isAdmin() ?? false;
+        });
+    }
+
+    /**
      * Register the Telescope gate.
      *
      * This gate determines who can access Telescope in non-local environments.

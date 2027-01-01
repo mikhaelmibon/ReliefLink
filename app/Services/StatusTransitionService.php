@@ -25,8 +25,20 @@ class StatusTransitionService
         }
 
         DB::transaction(function () use ($request, $commitment) {
+            // Lock the request row and re-verify inside the transaction.
+            // Without this, a concurrent withdraw (or a second commit on a
+            // multi-threaded server) could slip through the pre-check above:
+            // the unconditional update would resurrect a WITHDRAWN request,
+            // and a simultaneous commit would surface as a raw 500 from the
+            // unique index instead of a graceful rejection.
+            $locked = AidRequest::lockForUpdate()->find($request->request_id);
+
+            if (! $locked || ! $locked->isOpen()) {
+                throw new InvalidArgumentException('Only OPEN requests can receive a commitment.');
+            }
+
             $commitment->save();
-            $request->update(['request_status' => 'COMMITTED']);
+            $locked->update(['request_status' => 'COMMITTED']);
         });
     }
 
@@ -82,11 +94,17 @@ class StatusTransitionService
 
     public function withdrawRequest(AidRequest $request): void
     {
-        if (! $request->isOpen()) {
-            throw new InvalidArgumentException('Only OPEN requests can be withdrawn.');
-        }
+        DB::transaction(function () use ($request) {
+            // Same row-lock discipline as commit(): the two operations then
+            // serialise against each other instead of racing.
+            $locked = AidRequest::lockForUpdate()->find($request->request_id);
 
-        $request->update(['request_status' => 'WITHDRAWN']);
+            if (! $locked || ! $locked->isOpen()) {
+                throw new InvalidArgumentException('Only OPEN requests can be withdrawn.');
+            }
+
+            $locked->update(['request_status' => 'WITHDRAWN']);
+        });
     }
 
     public function removeRequest(AidRequest $request): void

@@ -5,9 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\AidRequest;
 use App\Models\Commitment;
 use App\Services\StatusTransitionService;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
-use InvalidArgumentException;
 use Illuminate\Validation\Rule;
+use InvalidArgumentException;
 
 class CommitmentController extends Controller
 {
@@ -52,6 +53,12 @@ class CommitmentController extends Controller
             $this->transitions->commit($aidRequest, $commitment);
         } catch (InvalidArgumentException $e) {
             return back()->with('error', $e->getMessage());
+        } catch (UniqueConstraintViolationException $e) {
+            // Final backstop for the double-commit race: if two commits ever
+            // interleave past the row lock, the partial unique index rejects
+            // the loser — translate that into a graceful message instead of
+            // a 500 error page.
+            return back()->with('error', 'Another provider has just committed to this request.');
         }
 
         return redirect()->route('commitments.index')

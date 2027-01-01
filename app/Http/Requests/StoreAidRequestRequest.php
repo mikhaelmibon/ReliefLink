@@ -21,7 +21,9 @@ class StoreAidRequestRequest extends FormRequest
                 // Only active categories may be used in request forms (FR11/TC09)
                 Rule::exists('categories', 'category_id')->where('is_active', true),
             ],
-            'quantity' => ['required', 'integer', 'min:1'],
+            // max prevents int4 overflow in PostgreSQL (2,147,483,647) from
+            // ever reaching the database as a 500-level error.
+            'quantity' => ['required', 'integer', 'min:1', 'max:1000000'],
             'urgency_level' => ['required', Rule::in(['low', 'medium', 'high', 'critical'])],
             'location' => ['required', 'string', 'max:1000'],
         ];

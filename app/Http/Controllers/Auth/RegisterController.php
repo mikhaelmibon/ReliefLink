@@ -17,6 +17,10 @@ class RegisterController extends Controller
 
     public function store(Request $request)
     {
+        // Emails are normalised to lowercase so PostgreSQL's case-sensitive
+        // UNIQUE constraint cannot be bypassed with VICTIM@ vs victim@ variants.
+        $request->merge(['email' => strtolower($request->input('email', ''))]);
+
         $validated = $request->validate([
             'organization_name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:100', 'unique:users,email'],

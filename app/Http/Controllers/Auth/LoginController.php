@@ -16,6 +16,9 @@ class LoginController extends Controller
 
     public function store(Request $request)
     {
+        // Match the lowercase normalisation applied at registration.
+        $request->merge(['email' => strtolower($request->input('email', ''))]);
+
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],

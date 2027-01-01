@@ -60,8 +60,17 @@ class AidRequestController extends Controller
      * Shared detail page — requester, provider and admin all view requests here,
      * with role-dependent actions rendered in the view.
      */
-    public function show(AidRequest $aidRequest)
+    public function show(AidRequest $aidRequest, Request $request)
     {
+        // A REMOVED (moderated) request must not remain reachable by direct
+        // URL — only the administrator and the owner can still open it.
+        // Otherwise moderation could be bypassed by sharing the link (FR10).
+        if ($aidRequest->request_status === 'REMOVED') {
+            $user = $request->user();
+            $isOwner = $user->isRequester() && $aidRequest->requester_id === $user->user_id;
+            abort_unless($user->isAdmin() || $isOwner, 404);
+        }
+
         $aidRequest->load('category', 'requester', 'activeCommitment.provider', 'commitments.provider');
 
         return view('requests.show', ['aidRequest' => $aidRequest]);

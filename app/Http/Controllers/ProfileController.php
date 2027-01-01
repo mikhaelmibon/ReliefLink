@@ -18,6 +18,8 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        $request->merge(['email' => strtolower($request->input('email', ''))]);
+
         $validated = $request->validate([
             'organization_name' => ['required', 'string', 'max:100'],
             'phone_number' => ['required', 'string', 'max:20'],

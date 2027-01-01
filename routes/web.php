@@ -27,11 +27,14 @@ Route::middleware('guest')->group(function () {
     // browser test suite, which performs many logins from 127.0.0.1.
     Route::post('login', [LoginController::class, 'store'])->middleware('throttle:60,1');
     Route::get('forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
-    Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
+    // Throttled against mail flooding — an unthrottled reset endpoint lets
+    // anyone spam arbitrary inboxes through the system.
+    Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email')->middleware('throttle:6,1');
     Route::get('reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
     Route::post('reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
     Route::get('register', [RegisterController::class, 'create'])->name('register');
-    Route::post('register', [RegisterController::class, 'store']);
+    // Throttled against scripted mass account creation.
+    Route::post('register', [RegisterController::class, 'store'])->middleware('throttle:10,1');
 });
 
 // Authenticated routes — 'active' kicks out suspended accounts even mid-session
