@@ -357,13 +357,14 @@ td a:hover { text-decoration: underline; }
 .auth-form-side {
     flex: 1;
     display: flex;
-    align-items: center;
-    justify-content: center;
+    flex-direction: column;
     padding: 2rem 1.5rem;
     background: var(--ink-50);
     overflow-y: auto;
+    min-height: 100vh;
 }
 .auth-form-side main {
+    margin: auto;
     width: 100%;
     display: flex;
     justify-content: center;
@@ -394,6 +395,19 @@ td a:hover { text-decoration: underline; }
         padding: 2rem 1.75rem 1.6rem;
         box-shadow: var(--shadow-lg);
     }
+}
+
+/* compact auth layout on phones so the whole form fits short viewports */
+@media (max-width: 600px) {
+    .auth-form-side { padding: 1.1rem 0.85rem; }
+    .auth-form-side .auth-card { padding: 1.4rem 1.2rem 1.05rem; }
+    .auth-brand .logo-mark svg { width: 36px; height: 36px; }
+    .auth-brand { margin-bottom: 0.15rem; }
+    .auth-brand .logo-mark { margin-bottom: 0.3rem; }
+    .auth-card h1 { font-size: 1.25rem; margin: 0.1rem 0; }
+    .auth-card .auth-sub { font-size: 0.82rem; margin-bottom: 0.35rem; }
+    .auth-alert { font-size: 0.8rem; margin-bottom: 0.75rem; padding: 0.55rem 0.7rem; }
+    .auth-card .btn-block { margin-top: 0.85rem; }
 }
 .auth-card {
     width: 100%;
