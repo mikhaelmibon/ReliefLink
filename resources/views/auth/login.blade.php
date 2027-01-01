@@ -19,13 +19,25 @@
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
+        @if($errors->any())
+        <div class="alert alert-error auth-alert" role="alert">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M12 8v4.5M12 16v.5"/>
+            </svg>
+            <div>
+                @foreach($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         <label for="email">Email address</label>
         <input type="email" id="email" name="email" value="{{ old('email') }}" required autofocus>
-        @error('email') <span class="field-error">{{ $message }}</span> @enderror
 
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required>
-        @error('password') <span class="field-error">{{ $message }}</span> @enderror
 
         <label class="checkbox-row">
             <input type="checkbox" name="remember"> Remember me

@@ -18,7 +18,7 @@ test('invalid credentials do not create a session', async ({ page }) => {
     await page.click('button[type="submit"]');
     // still on login, error shown, no redirect into the app
     await expect(page).toHaveURL(/login/);
-    await expect(page.locator('.field-error').first()).toBeVisible();
+    await expect(page.locator('.auth-alert').first()).toBeVisible();
     await page.goto('/requests');
     await expect(page).toHaveURL(/login/); // still no session
 });

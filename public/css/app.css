@@ -744,3 +744,14 @@ td a:hover { text-decoration: underline; }
     background: #7dd3fc;
 }
 
+
+/* ---------- auth error summary box ---------- */
+.auth-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.55rem;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    margin-bottom: 1.1rem;
+}
+.auth-alert svg { flex-shrink: 0; margin-top: 0.1rem; }

@@ -25,7 +25,7 @@ class LoginController extends Controller
         // invalid credentials never create a session.
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
-                'email' => 'These credentials do not match our records.',
+                'email' => 'The email address or password you entered is incorrect. Please check your details and try again.',
             ]);
         }
 
