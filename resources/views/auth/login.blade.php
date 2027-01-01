@@ -16,6 +16,12 @@
         <p class="muted auth-sub">Flood relief aid coordination for Malaysia</p>
     </div>
 
+    @if(session('status'))
+    <div class="alert alert-success auth-alert" role="alert">
+        <div>{{ session('status') }}</div>
+    </div>
+    @endif
+
     <form method="POST" action="{{ route('login') }}">
         @csrf
 
@@ -38,6 +44,9 @@
 
         <label for="password">Password</label>
         <input type="password" id="password" name="password" required>
+        <div style="text-align:right; margin-top:0.15rem;">
+            <a href="{{ route('password.request') }}" style="font-size:0.85rem;">Forgot password?</a>
+        </div>
 
         <label class="checkbox-row">
             <input type="checkbox" name="remember"> Remember me

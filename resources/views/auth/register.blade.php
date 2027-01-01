@@ -16,7 +16,7 @@
         <p class="muted auth-sub">Create a ReliefLink account</p>
     </div>
 
-    <form method="POST" action="{{ route('register') }}">
+    <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data">
         @csrf
 
         <label for="organization_name">Organisation / household name</label>
@@ -46,6 +46,13 @@
         </fieldset>
         @error('role') <span class="field-error">{{ $message }}</span> @enderror
 
+        <div id="verification-doc-field" style="display: {{ old('role') === 'provider' ? 'block' : 'none' }};">
+            <label for="verification_document">Verification document <span class="muted">(optional)</span></label>
+            <input type="file" id="verification_document" name="verification_document" accept=".pdf,.jpg,.jpeg,.png">
+            <span class="muted" style="display:block; margin-top:0.2rem; font-size:0.8rem;">SSM certificate, NGO registration or similar — PDF/JPG/PNG, max 2 MB. Helps the admin verify your organisation faster.</span>
+            @error('verification_document') <span class="field-error">{{ $message }}</span> @enderror
+        </div>
+
         <label for="password">Password (min. 8 characters)</label>
         <input type="password" id="password" name="password" required>
         @error('password') <span class="field-error">{{ $message }}</span> @enderror
@@ -58,4 +65,13 @@
 
     <p class="muted center">Already registered? <a href="{{ route('login') }}">Log in here</a></p>
 </div>
+
+<script>
+document.querySelectorAll('input[name="role"]').forEach(function (radio) {
+    radio.addEventListener('change', function () {
+        document.getElementById('verification-doc-field').style.display =
+            this.value === 'provider' ? 'block' : 'none';
+    });
+});
+</script>
 @endsection

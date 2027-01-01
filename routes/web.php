@@ -5,8 +5,10 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\ProviderVerificationController;
 use App\Http\Controllers\AidRequestController;
+use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BrowseController;
 use App\Http\Controllers\CommitmentController;
 use App\Http\Controllers\ProfileController;
@@ -24,6 +26,10 @@ Route::middleware('guest')->group(function () {
     // deterrent for scripted attacks while leaving room for the automated
     // browser test suite, which performs many logins from 127.0.0.1.
     Route::post('login', [LoginController::class, 'store'])->middleware('throttle:60,1');
+    Route::get('forgot-password', [ForgotPasswordController::class, 'create'])->name('password.request');
+    Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
+    Route::get('reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
+    Route::post('reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
     Route::get('register', [RegisterController::class, 'create'])->name('register');
     Route::post('register', [RegisterController::class, 'store']);
 });
@@ -80,6 +86,7 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
         Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
         Route::patch('providers/{user}', [ProviderVerificationController::class, 'update'])->name('providers.update')->whereNumber('user');
+        Route::get('providers/{user}/document', [ProviderVerificationController::class, 'document'])->name('providers.document')->whereNumber('user');
         Route::delete('requests/{aidRequest}', [ModerationController::class, 'destroy'])->name('requests.remove')->whereNumber('aidRequest');
         Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');
         Route::post('categories', [AdminCategoryController::class, 'store'])->name('categories.store');

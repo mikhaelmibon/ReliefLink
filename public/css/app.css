@@ -788,3 +788,7 @@ td a:hover { text-decoration: underline; }
     margin-bottom: 1.1rem;
 }
 .auth-alert svg { flex-shrink: 0; margin-top: 0.1rem; }
+
+/* Dev-mode password reset convenience box (local environment only) */
+.dev-reset-box { background: #fefce8; color: #854d0e; border-color: #fde68a; }
+.dev-reset-link { display: block; margin-top: 0.35rem; font-weight: 600; }

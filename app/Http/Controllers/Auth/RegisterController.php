@@ -23,11 +23,20 @@ class RegisterController extends Controller
             'phone_number' => ['required', 'string', 'max:20'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             'role' => ['required', Rule::in(['requester', 'provider'])],
+            'verification_document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:2048'],
         ]);
 
         // Providers must be verified by an administrator before they can
         // commit to requests (FR9). Requesters can use the system immediately.
         $validated['account_status'] = $validated['role'] === 'provider' ? 'PENDING' : 'VERIFIED';
+
+        // Supporting evidence (SSM certificate, NGO letter, ...) is stored
+        // privately; only administrators can download it when reviewing
+        // the verification queue.
+        if ($request->hasFile('verification_document')) {
+            $validated['verification_document'] = $request->file('verification_document')
+                ->store('verification-documents');
+        }
 
         $user = User::create($validated);
 

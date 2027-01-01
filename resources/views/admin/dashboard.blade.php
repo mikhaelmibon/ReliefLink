@@ -41,7 +41,7 @@
     @else
     <table>
         <thead>
-            <tr><th>Organisation</th><th>Email</th><th>Phone</th><th>Registered</th><th>Action</th></tr>
+            <tr><th>Organisation</th><th>Email</th><th>Phone</th><th>Document</th><th>Registered</th><th>Action</th></tr>
         </thead>
         <tbody>
             @foreach($pendingProviders as $provider)
@@ -49,6 +49,13 @@
                 <td>{{ $provider->organization_name }}</td>
                 <td>{{ $provider->email }}</td>
                 <td>{{ $provider->phone_number }}</td>
+                <td>
+                    @if($provider->verification_document)
+                        <a href="{{ route('admin.providers.document', $provider) }}" target="_blank" rel="noopener">View document</a>
+                    @else
+                        <span class="muted">None</span>
+                    @endif
+                </td>
                 <td>{{ $provider->created_at->format('d M Y') }}</td>
                 <td>
                     <div class="actions">
