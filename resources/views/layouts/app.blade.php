@@ -37,15 +37,23 @@
     @endauth
 
     @guest
-    <div class="auth-page">
-    <svg class="auth-waves" viewBox="0 0 1440 180" preserveAspectRatio="none" aria-hidden="true">
-        <path d="M0,90 C240,140 480,40 720,80 C960,120 1200,60 1440,100 L1440,180 L0,180 Z" fill="rgba(255,255,255,0.08)"/>
-        <path d="M0,120 C240,160 480,80 720,110 C960,140 1200,90 1440,130 L1440,180 L0,180 Z" fill="rgba(255,255,255,0.12)"/>
-        <path d="M0,150 C240,175 480,120 720,145 C960,170 1200,130 1440,155 L1440,180 L0,180 Z" fill="rgba(255,255,255,0.18)"/>
-    </svg>
+    <div class="auth-page split">
+    <div class="auth-visual">
+        <div class="visual-badge">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5.5c1.8 1.9 4.5 4.6 4.5 7.3a4.5 4.5 0 1 1-9 0c0-2.7 2.7-5.4 4.5-7.3z" fill="#7dd3fc"/>
+            </svg>
+            ReliefLink
+        </div>
+        <div class="visual-caption">
+            <h2>Connecting flood-affected communities with relief providers.</h2>
+            <p>Post what you need, commit to what you can deliver, and track every aid request from posting to fulfilment.</p>
+        </div>
+    </div>
+    <div class="auth-form-side">
     @endguest
 
-    <main class="{{ auth()->check() ? 'container' : '' }}">
+    <main class="{{ auth()->check() ? 'container' : '' }}" style="{{ auth()->guest() ? 'width:100%;' : '' }}">
         @if(session('status'))
             <div class="alert alert-success">{{ session('status') }}</div>
         @endif
@@ -57,6 +65,7 @@
     </main>
 
     @guest
+    </div>
     </div>
     @endguest
 </body>

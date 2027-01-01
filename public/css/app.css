@@ -295,6 +295,97 @@ td a:hover { text-decoration: underline; }
     justify-content: center;
     padding: 2rem 1rem;
 }
+
+/* ---------- split-screen auth (60/40) ---------- */
+.auth-page.split {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    background: #fff;
+}
+.auth-visual {
+    flex: 0 0 60%;
+    position: relative;
+    background: url('/images/relief-visual.jpg') center 35% / cover no-repeat, var(--brand-900);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 3rem;
+    min-height: 100vh;
+}
+.auth-visual::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(200deg, rgba(10, 58, 92, 0.25) 0%, rgba(10, 58, 92, 0.78) 82%);
+}
+.auth-visual .visual-caption {
+    position: relative;
+    color: #fff;
+    max-width: 480px;
+}
+.auth-visual .visual-caption h2 {
+    font-size: 1.9rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin: 0 0 0.6rem;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+}
+.auth-visual .visual-caption p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #dbeafe;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.35);
+}
+.auth-visual .visual-badge {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    margin-bottom: 1.1rem;
+    width: fit-content;
+}
+.auth-form-side {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem;
+    background: #fff;
+    overflow-y: auto;
+}
+.auth-form-side .auth-card {
+    box-shadow: none;
+    border: none;
+    padding: 1rem 0.5rem;
+    max-width: 400px;
+}
+/* smaller screens: hide visual panel, centre the form */
+@media (max-width: 900px) {
+    .auth-visual { display: none; }
+    .auth-page.split {
+        background: linear-gradient(150deg, var(--brand-900) 0%, var(--brand-700) 55%, var(--brand-500) 130%);
+        align-items: center;
+    }
+    .auth-form-side {
+        background: transparent;
+    }
+    .auth-form-side .auth-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 2rem 1.75rem 1.6rem;
+        box-shadow: var(--shadow-lg);
+    }
+}
 .auth-card {
     width: 100%;
     max-width: 440px;
