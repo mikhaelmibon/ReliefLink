@@ -53,7 +53,7 @@
     <div class="auth-form-side">
     @endguest
 
-    <main class="{{ auth()->check() ? 'container' : '' }}" style="{{ auth()->guest() ? 'width:100%;' : '' }}">
+    <main class="{{ auth()->check() ? 'container' : '' }}">
         @if(session('status'))
             <div class="alert alert-success">{{ session('status') }}</div>
         @endif

@@ -360,14 +360,23 @@ td a:hover { text-decoration: underline; }
     align-items: center;
     justify-content: center;
     padding: 2rem 1.5rem;
-    background: #fff;
+    background: var(--ink-50);
     overflow-y: auto;
 }
+.auth-form-side main {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
 .auth-form-side .auth-card {
-    box-shadow: none;
-    border: none;
-    padding: 1rem 0.5rem;
+    width: 100%;
     max-width: 400px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--ink-100);
+    border-radius: 16px;
+    padding: 2.25rem 2rem 1.75rem;
+    box-shadow: var(--shadow-md);
 }
 /* smaller screens: hide visual panel, centre the form */
 @media (max-width: 900px) {
