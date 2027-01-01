@@ -36,7 +36,7 @@ test('2. requester can edit while OPEN (FR5)', async ({ page }) => {
     await page.click('a:has-text("Edit")');
     await page.fill('input[name="quantity"]', '15');
     await page.click('button:has-text("Save changes")');
-    await expect(page.locator('td', { hasText: /^15$/ }).first()).toBeVisible();
+    await expect(page.locator('.detail-list dd', { hasText: /^15$/ }).first()).toBeVisible();
 });
 
 test('3. verified provider sees it in browse and commits (FR6, FR7)', async ({ page }) => {

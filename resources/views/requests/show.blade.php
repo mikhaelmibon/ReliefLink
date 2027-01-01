@@ -3,38 +3,96 @@
 @section('title', 'Request Detail')
 
 @section('content')
+@php $commitment = $aidRequest->activeCommitment; @endphp
+
 <h1>{{ $aidRequest->title }}</h1>
 <p>
     <span class="badge badge-{{ strtolower($aidRequest->request_status) }}">{{ $aidRequest->request_status }}</span>
-    <span class="urgency-{{ $aidRequest->urgency_level }}">{{ ucfirst($aidRequest->urgency_level) }} urgency</span>
+    <span class="urgency-pill {{ $aidRequest->urgency_level }}">{{ ucfirst($aidRequest->urgency_level) }} urgency</span>
 </p>
+
+{{-- Visual lifecycle timeline --}}
+<div class="card">
+    <h2>Progress</h2>
+    @if($aidRequest->request_status === 'WITHDRAWN')
+        <div class="timeline">
+            <div class="timeline-step done"><div class="dot">&#10003;</div><div class="step-label">Posted</div><div class="step-time">{{ $aidRequest->created_at->format('d M, H:i') }}</div></div>
+            <div class="timeline-step cancelled"><div class="dot">&#10005;</div><div class="step-label">Withdrawn</div><div class="step-time">by requester</div></div>
+        </div>
+        <p class="timeline-note">This request was withdrawn by the requester.</p>
+    @elseif($aidRequest->request_status === 'REMOVED')
+        <div class="timeline">
+            <div class="timeline-step done"><div class="dot">&#10003;</div><div class="step-label">Posted</div><div class="step-time">{{ $aidRequest->created_at->format('d M, H:i') }}</div></div>
+            <div class="timeline-step cancelled"><div class="dot">&#10005;</div><div class="step-label">Removed</div><div class="step-time">by admin</div></div>
+        </div>
+        <p class="timeline-note">This request was removed by moderation.</p>
+    @elseif(!$commitment)
+        <div class="timeline">
+            <div class="timeline-step current"><div class="dot">1</div><div class="step-label">Open</div><div class="step-time">{{ $aidRequest->created_at->format('d M, H:i') }}</div></div>
+            <div class="timeline-step"><div class="dot">2</div><div class="step-label">Committed</div><div class="step-time">waiting for a provider</div></div>
+            <div class="timeline-step"><div class="dot">3</div><div class="step-label">In transit</div><div class="step-time">&mdash;</div></div>
+            <div class="timeline-step"><div class="dot">4</div><div class="step-label">Delivered</div><div class="step-time">&mdash;</div></div>
+            <div class="timeline-step"><div class="dot">5</div><div class="step-label">Fulfilled</div><div class="step-time">&mdash;</div></div>
+        </div>
+    @else
+        @php
+            $c = $commitment;
+            $isCancelled = $c->commitment_status === 'CANCELLED';
+            // how many of the commitment steps are complete
+            $completedCount = 1; // committed is always done once a commitment exists
+            if ($c->in_transit_at) $completedCount = 2;
+            if ($c->delivered_at) $completedCount = 3;
+            $isFulfilled = $aidRequest->request_status === 'FULFILLED';
+            if ($isFulfilled) $completedCount = 4;
+            $steps = [
+                ['label' => 'Committed', 'time' => $c->committed_at],
+                ['label' => 'In transit', 'time' => $c->in_transit_at],
+                ['label' => 'Delivered', 'time' => $c->delivered_at],
+                ['label' => 'Fulfilled', 'time' => $isFulfilled ? $aidRequest->updated_at : null],
+            ];
+        @endphp
+        @if($isCancelled)
+        <div class="timeline">
+            <div class="timeline-step done"><div class="dot">&#10003;</div><div class="step-label">Committed</div><div class="step-time">{{ $c->committed_at?->format('d M, H:i') }}</div></div>
+            <div class="timeline-step cancelled"><div class="dot">&#10005;</div><div class="step-label">Cancelled</div><div class="step-time">{{ $c->cancelled_at?->format('d M, H:i') ?? '—' }}</div></div>
+        </div>
+        <p class="timeline-note">The provider cancelled this commitment. The request is open again for other providers.</p>
+        @else
+        <div class="timeline">
+            @foreach($steps as $i => $step)
+                @php
+                    $stepNumber = $i + 1;
+                    if ($stepNumber <= $completedCount) {
+                        $state = 'done';
+                    } elseif ($stepNumber === $completedCount + 1) {
+                        $state = 'current';
+                    } else {
+                        $state = '';
+                    }
+                @endphp
+                <div class="timeline-step {{ $state }}">
+                    <div class="dot">{{ $state === 'done' ? '✓' : $stepNumber }}</div>
+                    <div class="step-label">{{ $step['label'] }}</div>
+                    <div class="step-time">{{ $step['time'] ? $step['time']->format('d M, H:i') : '—' }}</div>
+                </div>
+            @endforeach
+        </div>
+        <p class="timeline-note">{{ $aidRequest->request_status === "FULFILLED" ? "Fulfilled" : "Being fulfilled" }} by <strong>{{ $c->provider->organization_name }}</strong> ({{ $c->provider->phone_number }}).</p>
+        @endif
+    @endif
+</div>
 
 <div class="card">
     <h2>Request details</h2>
-    <table>
-        <tr><th style="width:35%">Category</th><td>{{ ucfirst($aidRequest->category->name) }}</td></tr>
-        <tr><th>Quantity</th><td>{{ $aidRequest->quantity }}</td></tr>
-        <tr><th>Location</th><td>{{ $aidRequest->location }}</td></tr>
-        <tr><th>Requested by</th><td>{{ $aidRequest->requester->organization_name }} ({{ $aidRequest->requester->phone_number }})</td></tr>
-        <tr><th>Posted</th><td>{{ $aidRequest->created_at->format('d M Y, H:i') }}</td></tr>
-        <tr><th>Last updated</th><td>{{ $aidRequest->updated_at->format('d M Y, H:i') }}</td></tr>
-    </table>
+    <dl class="detail-list">
+        <dt>Category</dt><dd>{{ ucfirst($aidRequest->category->name) }}</dd>
+        <dt>Quantity</dt><dd>{{ $aidRequest->quantity }}</dd>
+        <dt>Location</dt><dd>{{ $aidRequest->location }}</dd>
+        <dt>Requested by</dt><dd>{{ $aidRequest->requester->organization_name }} ({{ $aidRequest->requester->phone_number }})</dd>
+        <dt>Posted</dt><dd>{{ $aidRequest->created_at->format('d M Y, H:i') }}</dd>
+        <dt>Last updated</dt><dd>{{ $aidRequest->updated_at->format('d M Y, H:i') }}</dd>
+    </dl>
 </div>
-
-@php $commitment = $aidRequest->activeCommitment; @endphp
-
-@if($commitment)
-<div class="card">
-    <h2>Fulfilment status</h2>
-    <table>
-        <tr><th style="width:35%">Provider</th><td>{{ $commitment->provider->organization_name }} ({{ $commitment->provider->phone_number }})</td></tr>
-        <tr><th>Status</th><td><span class="badge badge-{{ strtolower($commitment->commitment_status) }}">{{ str_replace('_', ' ', $commitment->commitment_status) }}</span></td></tr>
-        <tr><th>Committed at</th><td>{{ $commitment->committed_at?->format('d M Y, H:i') ?? '—' }}</td></tr>
-        <tr><th>In transit at</th><td>{{ $commitment->in_transit_at?->format('d M Y, H:i') ?? '—' }}</td></tr>
-        <tr><th>Delivered at</th><td>{{ $commitment->delivered_at?->format('d M Y, H:i') ?? '—' }}</td></tr>
-    </table>
-</div>
-@endif
 
 {{-- Role-dependent actions --}}
 @auth

@@ -12,14 +12,17 @@
 
 <div class="stat-grid">
     <div class="stat-card tone-amber">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></div>
         <div class="stat-value">{{ $stats['open'] }}</div>
         <div class="stat-label">Open requests</div>
     </div>
     <div class="stat-card tone-red">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9.5 16.5H2.5L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg></div>
         <div class="stat-value">{{ $stats['critical'] }}</div>
         <div class="stat-label">Critical urgency</div>
     </div>
     <div class="stat-card tone-blue">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
         <div class="stat-value">{{ $stats['my_active'] }}</div>
         <div class="stat-label">My active commitments</div>
     </div>
@@ -75,7 +78,7 @@
                 <td><a href="{{ route('requests.show', $request) }}">{{ $request->title }}</a></td>
                 <td>{{ ucfirst($request->category->name) }}</td>
                 <td>{{ $request->quantity }}</td>
-                <td class="urgency-{{ $request->urgency_level }}">{{ ucfirst($request->urgency_level) }}</td>
+                <td><span class="urgency-pill {{ $request->urgency_level }}">{{ ucfirst($request->urgency_level) }}</span></td>
                 <td>{{ Str::limit($request->location, 60) }}</td>
                 <td>{{ $request->created_at->format('d M Y') }}</td>
             </tr>
