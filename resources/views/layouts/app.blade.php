@@ -22,20 +22,16 @@
         </a>
         <div class="nav-links">
             @if(auth()->user()->isRequester())
-                <a href="{{ route('requests.index') }}">My Requests</a>
+                <a href="{{ route('requests.index') }}" class="{{ request()->routeIs('requests.*') ? 'active' : '' }}">My Requests</a>
             @elseif(auth()->user()->isProvider())
-                <a href="{{ route('browse.index') }}">Browse Requests</a>
-                <a href="{{ route('commitments.index') }}">My Commitments</a>
+                <a href="{{ route('browse.index') }}" class="{{ request()->routeIs('browse.*') || request()->routeIs('requests.show') ? 'active' : '' }}">Browse Requests</a>
+                <a href="{{ route('commitments.index') }}" class="{{ request()->routeIs('commitments.*') ? 'active' : '' }}">My Commitments</a>
             @elseif(auth()->user()->isAdmin())
-                <a href="{{ route('admin.dashboard') }}">Dashboard</a>
-                <a href="{{ route('admin.categories.index') }}">Categories</a>
+                <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">Dashboard</a>
+                <a href="{{ route('admin.categories.index') }}" class="{{ request()->routeIs('admin.categories.*') ? 'active' : '' }}">Categories</a>
             @endif
-            <a href="{{ route('reports.index') }}">Reports</a>
-            <a href="{{ route('profile.edit') }}">Profile</a>
-            <form method="POST" action="{{ route('logout') }}" class="inline-form">
-                @csrf
-                <button type="submit" class="link-button">Log out</button>
-            </form>
+            <a href="{{ route('reports.index') }}" class="{{ request()->routeIs('reports.*') ? 'active' : '' }}">Reports</a>
+            <a href="{{ route('profile.edit') }}" class="{{ request()->routeIs('profile.*') ? 'active' : '' }}">Profile</a>
         </div>
     </nav>
     @endauth

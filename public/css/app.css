@@ -625,3 +625,22 @@ td a:hover { text-decoration: underline; }
     .timeline-step .dot { width: 22px; height: 22px; font-size: 0.65rem; }
     .timeline-step::before { top: 11px; left: calc(-50% + 12px); right: calc(50% + 12px); }
 }
+
+/* ---------- active nav indication ---------- */
+.nav-links a.active {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.16);
+    font-weight: 650;
+    position: relative;
+}
+.nav-links a.active::after {
+    content: "";
+    position: absolute;
+    left: 0.7rem;
+    right: 0.7rem;
+    bottom: 2px;
+    height: 2px;
+    border-radius: 2px;
+    background: #7dd3fc;
+}
+

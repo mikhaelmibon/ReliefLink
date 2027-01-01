@@ -51,4 +51,13 @@
         <button type="submit" class="btn btn-primary">Change password</button>
     </form>
 </div>
+
+<div class="card logout-card">
+    <h2>Session</h2>
+    <p class="muted">Signed in as <strong>{{ $user->email }}</strong>.</p>
+    <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit" class="btn btn-danger">Log out</button>
+    </form>
+</div>
 @endsection

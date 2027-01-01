@@ -36,6 +36,7 @@ test('logout ends the session', async ({ page }) => {
     await page.fill('input[name="password"]', 'password');
     await page.click('button[type="submit"]');
     await page.waitForURL('**/requests');
+    await page.goto('/profile');
     await page.click('button:has-text("Log out")');
     await expect(page).toHaveURL(/login/);
     await page.goto('/requests');
