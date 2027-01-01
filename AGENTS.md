@@ -59,6 +59,16 @@ Toolchain paths on this machine (none are on PATH except PHP):
   local connections use trust auth (no password). Backup password: `postgres`.
   Database: `relieflink`.
 
+## Apache deployment (production-like demo environment)
+
+- Runs at http://localhost:8081 via Laragon's Apache + mod_php on the project's own
+  PHP 8.4 (C:/php — NOT Laragon's bundled 8.3, which is too old for the dependencies).
+- Start: `C:\Users\User\Desktop\Capstone\start-relieflink-apache.bat`
+- Vhost: `C:/laragon/etc/apache2/sites-enabled/relieflink.conf`; mod_php.conf is
+  rewired to C:/php — do NOT switch PHP versions in the Laragon UI (it regenerates the file).
+- CAUTION: Laragon copies PHP core dlls into Apache's bin; the 8.4 copies are already
+  in place. If PHP ever misreports its version under Apache, that copy is why.
+
 ## Common commands
 
 - Dev server: `php artisan serve --port=8000`
